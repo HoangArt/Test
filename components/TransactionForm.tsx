@@ -15,12 +15,30 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({ onSave, onClos
   const [description, setDescription] = useState('');
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
 
+  const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    // Remove all non-digit characters
+    const rawValue = e.target.value.replace(/\D/g, '');
+    
+    if (!rawValue) {
+      setAmount('');
+      return;
+    }
+
+    // Convert to number and format with dots
+    const numericValue = parseInt(rawValue, 10);
+    const formattedValue = new Intl.NumberFormat('vi-VN').format(numericValue);
+    setAmount(formattedValue);
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!amount || isNaN(Number(amount))) return;
+    // Parse raw number by removing dots
+    const rawAmount = parseInt(amount.replace(/\./g, ''), 10);
+    
+    if (!amount || isNaN(rawAmount)) return;
 
     onSave({
-      amount: Number(amount),
+      amount: rawAmount,
       type,
       category,
       description,
@@ -75,9 +93,10 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({ onSave, onClos
             <label className="block text-xs font-semibold text-gray-500 dark:text-slate-500 uppercase tracking-wider mb-1">Số tiền</label>
             <div className="relative">
               <input
-                type="number"
+                type="text"
+                inputMode="numeric"
                 value={amount}
-                onChange={(e) => setAmount(e.target.value)}
+                onChange={handleAmountChange}
                 placeholder="0"
                 className="w-full text-3xl font-bold text-gray-800 dark:text-slate-100 border-b-2 border-gray-200 dark:border-slate-700 focus:border-indigo-500 focus:outline-none py-2 bg-transparent placeholder-gray-300 dark:placeholder-slate-600"
                 required
